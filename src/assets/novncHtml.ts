@@ -9,5 +9,5 @@ export const novncHtml =
  * Used by VncConsoleScreen to pass WSS URL and password to the inline page.
  */
 export function buildNovncHash(wssUrl: string, password: string): string {
-  return `#wss=${encodeURIComponent(wssUrl)}&pass=${encodeURIComponent(password)}`;
+  return `about:blank#wss=${encodeURIComponent(wssUrl)}&pass=${encodeURIComponent(password)}`;
 }

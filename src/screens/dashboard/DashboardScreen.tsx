@@ -32,7 +32,6 @@ import GlobeView, {
   type GlobeMarker as MapMarker,
 } from "../../components/common/GlobeView";
 import type { RootStackParamList } from "../../navigation";
-import type { Location } from "../../models";
 import { getStatusColor, capitalizeFirst } from "../../utils/serverStatus";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -51,12 +50,14 @@ export default function DashboardScreen() {
   const navigation = useNavigation<Nav>();
   const { data: servers = [], isLoading } = useServersQuery();
   const [counts, setCounts] = useState<ResourceCounts | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [mapMarkers, setMapMarkers] = useState<MapMarker[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const colors = useColors();
   const styles = makeStyles(colors);
 
   const loadData = useCallback(async () => {
+    setError(null);
     await invalidateServers();
     try {
       const [locs, lbs, primaryIPs, floatingIPs, volumes, firewalls, networks] =
@@ -93,7 +94,9 @@ export default function DashboardScreen() {
         firewalls: firewalls.length,
         networks: networks.length,
       });
-    } catch {}
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Failed to load resources");
+    }
   }, [servers]);
 
   useEffect(() => {
@@ -227,7 +230,13 @@ export default function DashboardScreen() {
         {/* Resource Grid */}
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>ALL RESOURCES</Text>
-          {isLoading && !counts ? (
+          {error && !counts ? (
+            <TouchableOpacity style={styles.errorRow} onPress={loadData} activeOpacity={0.7}>
+              <Icon name="alert-circle-outline" size={18} color={colors.error} />
+              <Text style={styles.errorText}>{error}</Text>
+              <Text style={styles.retryText}>Tap to retry</Text>
+            </TouchableOpacity>
+          ) : isLoading && !counts ? (
             <ActivityIndicator
               color={colors.primary}
               style={{ marginTop: Spacing.lg }}
@@ -461,5 +470,24 @@ const makeStyles = (c: ThemeColors) =>
       position: "absolute",
       top: Spacing.sm,
       right: Spacing.sm,
+    },
+    errorRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: Spacing.sm,
+      backgroundColor: c.card,
+      borderRadius: BorderRadius.md,
+      borderWidth: 1,
+      borderColor: c.cardBorder,
+      padding: Spacing.md,
+    },
+    errorText: {
+      ...Typography.bodySmall,
+      color: c.error,
+      flex: 1,
+    },
+    retryText: {
+      ...Typography.bodySmall,
+      color: c.textMuted,
     },
   });

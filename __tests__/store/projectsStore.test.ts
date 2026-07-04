@@ -1,6 +1,7 @@
 jest.mock('../../src/api/client', () => ({
   createApiClient: jest.fn(),
   destroyApiClient: jest.fn(),
+  getCurrentToken: jest.fn().mockReturnValue(null),
 }));
 
 jest.mock('../../src/api/servers', () => ({

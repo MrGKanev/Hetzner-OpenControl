@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Keychain from "react-native-keychain";
-import { createApiClient, destroyApiClient } from "../api/client";
+import { createApiClient, destroyApiClient, getCurrentToken } from "../api/client";
 import { getServers } from "../api/servers";
 import { queryClient } from "../api/queryClient";
 import { SERVERS_KEY } from "../hooks/useServersQuery";
@@ -54,6 +54,7 @@ export const useProjectsStore = create<ProjectsState>()(
       addProject: async (name: string, token: string) => {
         if (get().isLoading) return false;
         set({ isLoading: true, error: null });
+        const previousToken = getCurrentToken();
         try {
           // Validate token
           createApiClient(token);
@@ -78,7 +79,8 @@ export const useProjectsStore = create<ProjectsState>()(
           useAuthStore.getState().activateSession();
           return true;
         } catch (e: unknown) {
-          destroyApiClient();
+          if (previousToken) createApiClient(previousToken);
+          else destroyApiClient();
           set({ isLoading: false, error: e instanceof Error ? e.message : "Invalid API key" });
           return false;
         }
@@ -117,6 +119,7 @@ export const useProjectsStore = create<ProjectsState>()(
       switchProject: async (id: string) => {
         if (get().isLoading) return false;
         set({ isLoading: true, error: null });
+        const previousToken = getCurrentToken();
         try {
           const credentials = await Keychain.getGenericPassword({
             service: keychainService(id),
@@ -135,7 +138,8 @@ export const useProjectsStore = create<ProjectsState>()(
           useAuthStore.getState().activateSession();
           return true;
         } catch (e: unknown) {
-          destroyApiClient();
+          if (previousToken) createApiClient(previousToken);
+          else destroyApiClient();
           set({ isLoading: false, error: e instanceof Error ? e.message : "Unknown error" });
           return false;
         }

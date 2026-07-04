@@ -149,6 +149,9 @@ export default function ServerListScreen() {
               rebootServer(server.id).then(() => {
                 Haptics.success();
                 refreshServers();
+              }).catch((e: any) => {
+                Haptics.error();
+                Alert.alert("Error", e.message);
               });
             },
           },
@@ -166,6 +169,9 @@ export default function ServerListScreen() {
               powerOffServer(server.id).then(() => {
                 Haptics.success();
                 refreshServers();
+              }).catch((e: any) => {
+                Haptics.error();
+                Alert.alert("Error", e.message);
               });
             },
           },
@@ -173,9 +179,14 @@ export default function ServerListScreen() {
         break;
       case "Power On":
         Haptics.medium();
-        await powerOnServer(server.id);
-        Haptics.success();
-        refreshServers();
+        try {
+          await powerOnServer(server.id);
+          Haptics.success();
+          refreshServers();
+        } catch (e: any) {
+          Haptics.error();
+          Alert.alert("Error", e.message);
+        }
         break;
       case "Delete":
         Haptics.warning();

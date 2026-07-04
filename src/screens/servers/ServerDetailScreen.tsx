@@ -116,24 +116,24 @@ export default function ServerDetailScreen({ route, navigation }: Props) {
     const opts: ActionSheetOption[] = [];
     if (isRunning) {
       opts.push(
-        { label: "Power Off", icon: "⏻", destructive: true },
-        { label: "Graceful Shutdown", icon: "⏹" },
-        { label: "Reboot", icon: "↺" },
-        { label: "Hard Reset", icon: "⚠️", destructive: true },
+        { label: "Power Off", icon: "power", destructive: true },
+        { label: "Graceful Shutdown", icon: "power-sleep" },
+        { label: "Reboot", icon: "restart" },
+        { label: "Hard Reset", icon: "alert-circle-outline", destructive: true },
       );
     }
     if (isOff) {
-      opts.push({ label: "Power On", icon: "▶️" });
+      opts.push({ label: "Power On", icon: "play-circle-outline" });
     }
     opts.push(
-      { label: "Open Console", icon: "🖥" },
-      { label: "Enable Rescue Mode", icon: "🛟" },
-      { label: "Rebuild", icon: "🔨", destructive: true },
+      { label: "Open Console", icon: "console" },
+      { label: "Enable Rescue Mode", icon: "lifebuoy" },
+      { label: "Rebuild", icon: "hammer-wrench", destructive: true },
     );
     if (s.iso !== null) {
-      opts.push({ label: "Detach ISO", icon: "⏏️" });
+      opts.push({ label: "Detach ISO", icon: "eject" });
     } else {
-      opts.push({ label: "Attach ISO", icon: "💿" });
+      opts.push({ label: "Attach ISO", icon: "disc" });
     }
     return opts;
   };
@@ -253,7 +253,7 @@ export default function ServerDetailScreen({ route, navigation }: Props) {
 
     const options = isos.map((iso) => ({
       label: iso.description,
-      icon: "💿" as string,
+      icon: "disc" as string,
     }));
 
     if (Platform.OS === "ios") {
@@ -295,7 +295,7 @@ export default function ServerDetailScreen({ route, navigation }: Props) {
 
     const options = images.map((img) => ({
       label: img.description,
-      icon: "💿" as string,
+      icon: "disc" as string,
     }));
 
     if (Platform.OS === "ios") {

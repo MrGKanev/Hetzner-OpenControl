@@ -87,3 +87,7 @@ export function destroyApiClient() {
   token = null;
   instance = null;
 }
+
+export function getCurrentToken(): string | null {
+  return token;
+}

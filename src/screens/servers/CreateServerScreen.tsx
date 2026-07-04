@@ -50,16 +50,21 @@ export default function CreateServerScreen({ navigation }: Props) {
 
 
   useEffect(() => {
-    Promise.all([getLocations(), getServerTypes(), getImages("system")]).then(
-      ([locs, types, imgs]) => {
+    Promise.all([getLocations(), getServerTypes(), getImages("system")])
+      .then(([locs, types, imgs]) => {
         setLocations(locs);
         setServerTypes(types);
         setImages(imgs.filter((i) => OS_FLAVORS.includes(i.os_flavor)));
         setSelectedLocation(locs[0]?.name ?? null);
         setSelectedType(types[0]?.name ?? null);
         setLoading(false);
-      },
-    );
+      })
+      .catch((e: any) => {
+        setLoading(false);
+        Alert.alert("Error", e.message ?? "Failed to load options", [
+          { text: "Go Back", onPress: () => navigation.goBack() },
+        ]);
+      });
   }, []);
 
   const handleCreate = async () => {

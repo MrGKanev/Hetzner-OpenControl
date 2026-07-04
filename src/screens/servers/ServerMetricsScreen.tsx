@@ -52,6 +52,7 @@ export default function ServerMetricsScreen({ route, navigation }: Props) {
   const [netInData, setNetInData] = useState<{ value: number }[]>([]);
   const [netOutData, setNetOutData] = useState<{ value: number }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const colors = useColors();
   const styles = makeStyles(colors);
 
@@ -61,6 +62,7 @@ export default function ServerMetricsScreen({ route, navigation }: Props) {
 
   const loadMetrics = async () => {
     setLoading(true);
+    setError(null);
     const end = new Date();
     const start = new Date(end.getTime() - RANGE_MS[range]);
     const step = RANGE_STEP[range];
@@ -97,7 +99,9 @@ export default function ServerMetricsScreen({ route, navigation }: Props) {
           ([, v]) => ({ value: parseFloat(v) / 1024 }),
         ),
       );
-    } catch {}
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Failed to load metrics");
+    }
     setLoading(false);
   };
 
@@ -134,7 +138,13 @@ export default function ServerMetricsScreen({ route, navigation }: Props) {
         ))}
       </ScrollView>
 
-      {loading ? (
+      {!loading && error ? (
+        <TouchableOpacity style={styles.errorRow} onPress={loadMetrics}>
+          <Text style={styles.errorText}>
+            {error} — tap to retry
+          </Text>
+        </TouchableOpacity>
+      ) : loading ? (
         <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
@@ -282,4 +292,14 @@ const makeStyles = (c: ThemeColors) =>
       color: c.textPrimary,
     },
     chartUnit: { ...Typography.caption, color: c.textMuted },
+    errorRow: {
+      marginHorizontal: Spacing.lg,
+      marginTop: Spacing.md,
+      padding: Spacing.md,
+      backgroundColor: c.card,
+      borderRadius: BorderRadius.md,
+      borderWidth: 1,
+      borderColor: c.cardBorder,
+    },
+    errorText: { ...Typography.body, color: c.warning, textAlign: "center" },
   });

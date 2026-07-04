@@ -44,13 +44,15 @@ export function showActionSheet(params: {
       ...params.options.map((o) => o.label),
       params.cancelLabel ?? "Cancel",
     ];
-    const destructiveIndex = params.options.findIndex((o) => o.destructive);
+    const destructiveIndices = params.options
+      .map((o, i) => (o.destructive ? i : -1))
+      .filter((i) => i >= 0);
     ActionSheetIOS.showActionSheetWithOptions(
       {
         title: params.title,
         options: labels,
         destructiveButtonIndex:
-          destructiveIndex >= 0 ? destructiveIndex : undefined,
+          destructiveIndices.length > 0 ? destructiveIndices : undefined,
         cancelButtonIndex: labels.length - 1,
         tintColor: c.primary,
       },

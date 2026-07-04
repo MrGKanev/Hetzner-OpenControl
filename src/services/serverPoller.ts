@@ -6,6 +6,7 @@ import { sendServerStatusNotification } from "./notifications";
 import { getServers } from "../api/servers";
 import { queryClient } from "../api/queryClient";
 import { SERVERS_KEY } from "../hooks/useServersQuery";
+import type { Server } from "../models";
 
 export function useServerPoller() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -52,10 +53,10 @@ export function useServerPoller() {
   }
 
   useEffect(() => {
-    const cached = queryClient.getQueryData<typeof SERVERS_KEY>(SERVERS_KEY);
+    const cached = queryClient.getQueryData<Server[]>(SERVERS_KEY);
     if (Array.isArray(cached)) {
       prevStatusRef.current = Object.fromEntries(
-        (cached as any[]).map((s: any) => [s.id, s.status]),
+        cached.map((s) => [s.id, s.status]),
       );
     }
 
